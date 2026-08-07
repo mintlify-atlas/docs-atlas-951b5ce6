@@ -24,13 +24,16 @@ docker run -d -p 3001:3001 --name pivpn-web --restart=unless-stopped \
 ```
 
 <Warning>
-  By default the SQLite database is stored **inside the container** at `/app/data`. When you run `docker rm pivpn-web`, that data is deleted along with the container. This means your user accounts, active sessions, and banned-client records will be lost.
+  By default the SQLite database is stored **inside the container** at `/app/pivpn.sqlite`. When you run `docker rm pivpn-web`, that data is deleted along with the container. This means your user accounts, active sessions, and banned-client records will be lost.
 
-  To persist the database across updates, mount a host directory as a volume:
+  To persist the database across updates, mount a host file as a volume:
 
   ```bash
+  # Create the file on the host first so Docker doesn't create a directory
+  touch /path/to/pivpn.sqlite
+
   docker run -d -p 3001:3001 --name pivpn-web --restart=unless-stopped \
-    -v /path/to/data:/app/data \
+    -v /path/to/pivpn.sqlite:/app/pivpn.sqlite \
     -e SSH_HOST=<host> \
     -e SSH_USER=<user> \
     -e SSH_PASSWORD=<password> \
@@ -53,7 +56,11 @@ docker compose up -d
 
 `docker compose pull` fetches the latest image for every service defined in your `docker-compose.yml`. `docker compose up -d` recreates any containers whose image has changed, leaving containers with unchanged images untouched.
 
-To persist the database when using Compose, add a volume to your `docker-compose.yml`:
+To persist the database when using Compose, create the database file on the host first, then add a volume mount to your `docker-compose.yml`:
+
+```bash
+touch ./pivpn.sqlite
+```
 
 ```yaml
 services:
@@ -64,7 +71,7 @@ services:
       - "51821:51821"
     restart: unless-stopped
     volumes:
-      - ./data:/app/data
+      - ./pivpn.sqlite:/app/pivpn.sqlite
     environment:
       - SSH_HOST=192.168.1.2
       - SSH_USER=pi

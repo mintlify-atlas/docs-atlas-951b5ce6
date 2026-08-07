@@ -1,5 +1,5 @@
 ---
-title: "Session API — login, logout, and session info"
+title: "PiVPN Web Session API — login, logout, and session info"
 sidebarTitle: "Session"
 description: "The /api/session endpoints handle authentication. POST to create a session, GET to check auth status and retrieve user info, DELETE to log out."
 ---
@@ -81,9 +81,9 @@ No prior authentication is required to call this endpoint.
 
 | Status | Body | When |
 |--------|------|------|
-| `400` | `{ "error": "Missing username" }` | `username` field absent or empty |
-| `400` | `{ "error": "Missing password" }` | `password` field absent or empty |
-| `400` | `{ "error": "Wrong username or password" }` | User not found or password mismatch |
+| `500` | `{ "error": "Missing username" }` | `username` field absent or empty |
+| `500` | `{ "error": "Missing password" }` | `password` field absent or empty |
+| `500` | `{ "error": "Wrong username or password" }` | User not found or password mismatch |
 
 <Note>
   The same `"Wrong username or password"` message is returned for both an unknown username and a wrong password. This is intentional — it prevents user enumeration.

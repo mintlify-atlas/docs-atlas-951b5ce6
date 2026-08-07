@@ -1,7 +1,7 @@
 ---
 title: "PiVPN Web REST API — endpoints and response format"
 sidebarTitle: "Overview"
-description: "PiVPN Web exposes a JSON REST API at /api. All endpoints require an active session cookie. Learn about request format, error handling, and the full endpoint list."
+description: "PiVPN Web exposes a JSON REST API at /api. All endpoints require a session cookie. Learn about request format, error handling, and the full endpoint list."
 ---
 
 PiVPN Web includes a JSON REST API built on [Express.js](https://expressjs.com/). Every response body is JSON, all write operations are guarded by session-cookie authentication, and the server runs on port `3001` by default. The same API endpoints power the built-in Vue.js dashboard — anything the UI can do, you can do programmatically.
@@ -47,7 +47,7 @@ All endpoints except `POST /api/session` require a valid session cookie. Unauthe
 
 ### Successful responses
 
-Endpoints that return data respond with HTTP `200` and a JSON body. Endpoints that perform mutations but have no meaningful return value — such as `DELETE /api/session` — respond with `204 No Content` and an empty body.
+Endpoints that return data respond with HTTP `200` and a JSON body. Endpoints that perform mutations but have no meaningful return value — such as `POST /api/session` and `DELETE /api/session` — respond with `204 No Content` and an empty body.
 
 The `/api/wireguard/client-status` endpoint returns enriched objects that include live WireGuard connection data (endpoint IP, transfer bytes, latest handshake time) alongside the base client fields:
 
@@ -72,18 +72,20 @@ The `/api/wireguard/client-status` endpoint returns enriched objects that includ
 
 ### Error responses
 
-All errors return a JSON object with an `error` field containing a human-readable message:
+All errors return a JSON object with an `error` field containing a human-readable message and a `stack` field with the server-side stack trace:
 
 ```json
-{ "error": "Error message here" }
+{
+  "error": "Error message here",
+  "stack": "Error: Error message here\n    at ..."
+}
 ```
 
 | Status | Meaning |
 |--------|---------|
-| `400` | Bad request — a required parameter is missing or invalid |
 | `401` | Not authenticated — no valid session cookie is present |
 | `403` | Authenticated but not an admin — the operation requires elevated privileges |
-| `500` | Internal server error — something went wrong on the server |
+| `500` | Server-side error — includes validation failures (missing fields, invalid client name, wrong credentials) and unexpected server errors |
 
 Client names are validated against the pattern `[a-z0-9 .,_-]` (case-insensitive). Names containing other characters return a `500` error with the message `Invalid Client Name: <name>`.
 

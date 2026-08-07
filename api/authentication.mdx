@@ -1,7 +1,7 @@
 ---
-title: "Authenticate with the PiVPN Web API"
+title: "PiVPN Web API Authentication — login, sessions, and roles"
 sidebarTitle: "Authentication"
-description: "PiVPN Web uses session cookies for authentication. POST credentials to /api/session to receive a session cookie, then include it in all subsequent requests."
+description: "PiVPN Web uses session cookies for authentication. POST credentials to /api/session to get a session cookie, then include it in all subsequent requests."
 ---
 
 PiVPN Web uses session-cookie-based authentication backed by [express-session](https://github.com/expressjs/session). Sessions are persisted in SQLite via `TypeormStore`, so they survive process restarts as long as a stable `SECRET` environment variable is configured. The session cookie is issued with `httpOnly: true` and `sameSite: strict`. The `secure` flag is only set when the `IS_SECURE` environment variable is present, which is appropriate when the server sits behind a TLS-terminating proxy.
@@ -34,7 +34,7 @@ The `-c cookies.txt` flag tells curl to save the returned `Set-Cookie` header to
   The account password in plain text. The server compares it against the bcrypt-hashed value stored in SQLite.
 </ParamField>
 
-If either field is missing the server returns `400` with `{ "error": "Missing username" }` or `{ "error": "Missing password" }`. If the credentials are wrong it returns `500` with `{ "error": "Wrong username or password" }`.
+If either field is missing the server returns `500` with `{ "error": "Missing username" }` or `{ "error": "Missing password" }`. If the credentials are wrong it returns `500` with `{ "error": "Wrong username or password" }`.
 
 ## Use the Session Cookie
 

@@ -1,5 +1,5 @@
 ---
-title: "PiVPN Web: Self-hosted WireGuard management UI"
+title: "PiVPN Web: Self-Hosted WireGuard Web UI for Docker"
 sidebarTitle: "Introduction"
 description: "PiVPN Web is an open-source web dashboard for PiVPN WireGuard. Manage clients, monitor traffic, and download configs from any browser."
 ---
@@ -69,7 +69,7 @@ An embedded SQLite database, managed through TypeORM, stores three types of data
 **Vue.js frontend**
 The compiled Vue.js single-page application is served as static files from the `www/` directory by the same Express process. There is no separate frontend server — the build artefacts are baked into the Docker image at build time.
 
-```
+```text
 Browser
   │  HTTP / REST (port 3001)
   ▼

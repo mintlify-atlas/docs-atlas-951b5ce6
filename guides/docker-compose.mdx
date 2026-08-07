@@ -31,7 +31,7 @@ services:
 |---|---|
 | `image` | The published Docker Hub image (`andrew771/pivpn-web`). Pin to a semver tag (e.g. `andrew771/pivpn-web:1.1.2`) for stability. |
 | `container_name` | Names the running container `pivpn-web` so you can reference it in `docker` commands without looking up the container ID. |
-| `ports` | Maps host port `51821` to container port `51821`. Change the left-hand value to use a different host port. The default application port is `3001`; the compose file remaps it to `51821`. |
+| `ports` | Maps host port `51821` to container port `51821`. The application listens internally on the port defined by the `PORT` environment variable (default `3001`), but the published image defaults `PORT` to `51821`. Change the left-hand value to expose the UI on a different host port. |
 | `restart: unless-stopped` | Docker automatically restarts the container on daemon restarts and after crashes. It will **not** start the container if you stopped it manually with `docker compose stop`. |
 | `environment` | Passes environment variables into the container at runtime. All PiVPN Web configuration is done through environment variables. |
 

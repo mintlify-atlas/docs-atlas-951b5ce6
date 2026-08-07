@@ -101,7 +101,7 @@ Stop the container, delete the SQLite database file, update the environment vari
 
 ```bash
 # If you mounted a volume, remove the database file from the host path
-rm /path/to/data/database.sqlite
+rm /path/to/data/pivpn.sqlite
 
 # Restart with the new password env var
 docker compose up -d
@@ -119,6 +119,6 @@ docker exec -it pivpn-web sh
 node -e "const b = require('bcryptjs'); b.hash('newpassword', 10).then(h => console.log(h))"
 
 # Open the database with sqlite3 and update the row
-sqlite3 /app/data/database.sqlite \
+sqlite3 /app/pivpn.sqlite \
   "UPDATE user SET password = '<hash>' WHERE login = 'admin';"
 ```

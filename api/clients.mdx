@@ -1,7 +1,7 @@
 ---
-title: "WireGuard Client API — manage VPN peers"
+title: "PiVPN Web WireGuard Client API — manage VPN clients"
 sidebarTitle: "Clients"
-description: "REST endpoints for listing, creating, deleting, enabling, and disabling WireGuard clients. All endpoints require authentication; write operations require admin role."
+description: "REST endpoints for listing, creating, deleting, enabling, and disabling WireGuard clients. All require authentication; write operations require admin role."
 ---
 
 These endpoints manage WireGuard peers by executing PiVPN CLI commands over an SSH connection to the host. Read operations parse `/etc/wireguard/configs/clients.txt` and the output of `wg show all dump` directly; write operations invoke `pivpn add`, `pivpn remove`, `pivpn on`, and `pivpn off` with the appropriate flags. Every endpoint requires a valid session cookie. Endpoints that modify state additionally require the logged-in user to have `isAdmin: true` — viewers receive `403 Forbidden`.
@@ -11,7 +11,7 @@ These endpoints manage WireGuard peers by executing PiVPN CLI commands over an S
 </Note>
 
 <Tip>
-  Client names are validated against the regex `/[^a-z0-9 .,_-]/gim`. Any character outside lowercase letters, uppercase letters, digits, spaces, `.`, `,`, `_`, and `-` will cause the request to be rejected with a `400` error and the message `"Invalid Client Name: <name>"`.
+  Client names are validated against the regex `/[^a-z0-9 .,_-]/gim`. Any character outside lowercase letters, uppercase letters, digits, spaces, `.`, `,`, `_`, and `-` will cause the request to be rejected with a `500` error and the message `"Invalid Client Name: <name>"`.
 </Tip>
 
 ---
@@ -205,7 +205,7 @@ curl -b cookies.txt http://localhost:3001/api/wireguard/client/alice
 
 ### POST /api/wireguard/client/:name *(Admin only)*
 
-Creates a new WireGuard peer by executing `pivpn add -n <name>` on the host over SSH. The name is validated before the SSH call is made — invalid characters produce an immediate `400` error without touching the host. After the `pivpn add` command completes the endpoint reads `clients.txt` again and returns the newly created `Client` object.
+Creates a new WireGuard peer by executing `pivpn add -n <name>` on the host over SSH. The name is validated before the SSH call is made — invalid characters produce an immediate `500` error without touching the host. After the `pivpn add` command completes the endpoint reads `clients.txt` again and returns the newly created `Client` object.
 
 **Requires:** active session with `isAdmin: true`.
 

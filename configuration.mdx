@@ -1,5 +1,5 @@
 ---
-title: "Configure PiVPN Web with environment variables"
+title: "PiVPN Web Configuration: All Environment Variables"
 sidebarTitle: "Configuration"
 description: "All supported environment variables for PiVPN Web, their defaults, and usage guidance for SSH connectivity, user accounts, and TLS."
 ---
@@ -31,6 +31,10 @@ PiVPN Web is configured entirely through environment variables passed to the Doc
   browser will refuse to send a `secure` cookie over plain HTTP. Leave unset
   for HTTP-only deployments. See the [TLS / HTTPS](#tls-https) section for
   details.
+
+  Unlike most other variables, `IS_SECURE` is read directly from
+  `process.env.IS_SECURE` inside `Server.ts` and is not exported from
+  `config.ts`.
 </ParamField>
 
 <ParamField path="SECRET" type="string">
@@ -79,29 +83,41 @@ PiVPN Web is configured entirely through environment variables passed to the Doc
 
 ### Viewer account
 
+<Info>
+  `VIEWER_USER`, `VIEWER_PASSWORD`, `TECH_USER`, and `TECH_PASSWORD` are not
+  listed in the original README environment variable table. They are
+  defined in `config.ts` and seeded by separate TypeORM migrations added after
+  the initial release.
+</Info>
+
 <ParamField path="VIEWER_USER" type="string">
-  The login username for an optional read-only viewer account seeded alongside
-  the admin account on first startup. If left unset, no viewer account is
-  created. See [User roles](#user-roles) for what a viewer can and cannot do.
+  The login username for the read-only viewer account seeded alongside the
+  admin account on first startup. The TypeORM migration that creates this
+  account runs unconditionally — if `VIEWER_USER` is not set, the record is
+  inserted with a `null` login. Set this variable to a meaningful username so
+  the viewer account is usable. See [User roles](#user-roles) for what a viewer
+  can and cannot do.
 </ParamField>
 
 <ParamField path="VIEWER_PASSWORD" type="string">
-  The password for the viewer account. Required if `VIEWER_USER` is set.
-  Stored as a `bcryptjs` hash in the same migration that creates the admin
-  account.
+  The password for the viewer account. Should always be set alongside
+  `VIEWER_USER`. Stored as a `bcryptjs` hash in the same migration that creates
+  the admin account.
 </ParamField>
 
 ### Tech account
 
 <ParamField path="TECH_USER" type="string">
-  The login username for an optional secondary admin-level account seeded by a
-  separate TypeORM migration at first startup. If left unset, no tech account
-  is created. See [User roles](#user-roles) for details.
+  The login username for a secondary admin-level account seeded by a separate
+  TypeORM migration at first startup. Like the viewer account, the migration
+  runs unconditionally — if `TECH_USER` is not set, the record is inserted with
+  a `null` login. Set this variable to a meaningful username so the tech account
+  is usable. See [User roles](#user-roles) for details.
 </ParamField>
 
 <ParamField path="TECH_PASSWORD" type="string">
-  The password for the tech account. Required if `TECH_USER` is set. Stored as
-  a `bcryptjs` hash (10 salt rounds) in the SQLite database.
+  The password for the tech account. Should always be set alongside `TECH_USER`.
+  Stored as a `bcryptjs` hash (10 salt rounds) in the SQLite database.
 </ParamField>
 
 ---
