@@ -1,0 +1,95 @@
+---
+title: "Update PiVPN Web to the latest version"
+sidebarTitle: "Updating"
+description: "Stop, remove, and re-pull the PiVPN Web Docker image to update to the latest release. No data loss for SQLite state stored in a volume."
+---
+
+Updating PiVPN Web is a straightforward process: stop and remove the running container, pull the latest image from Docker Hub, and start a new container with the same configuration. Because the application is fully stateless at the image level (all runtime state lives in the SQLite database), no application data is lost during an update as long as the database file is persisted on the host.
+
+## Updating with docker run
+
+Run the following commands in order to update a container that was started with `docker run`:
+
+```bash
+docker stop pivpn-web
+docker rm pivpn-web
+docker pull andrew771/pivpn-web
+docker run -d -p 3001:3001 --name pivpn-web --restart=unless-stopped \
+  -e SSH_HOST=<host> \
+  -e SSH_USER=<user> \
+  -e SSH_PASSWORD=<password> \
+  -e ADMIN_USER=<admin> \
+  -e ADMIN_PASSWORD=<password> \
+  andrew771/pivpn-web
+```
+
+<Warning>
+  By default the SQLite database is stored **inside the container** at `/app/data`. When you run `docker rm pivpn-web`, that data is deleted along with the container. This means your user accounts, active sessions, and banned-client records will be lost.
+
+  To persist the database across updates, mount a host directory as a volume:
+
+  ```bash
+  docker run -d -p 3001:3001 --name pivpn-web --restart=unless-stopped \
+    -v /path/to/data:/app/data \
+    -e SSH_HOST=<host> \
+    -e SSH_USER=<user> \
+    -e SSH_PASSWORD=<password> \
+    -e ADMIN_USER=<admin> \
+    -e ADMIN_PASSWORD=<password> \
+    andrew771/pivpn-web
+  ```
+
+  With the volume in place, `docker rm` only removes the container — the database file on the host is untouched and automatically picked up when you start the new container.
+</Warning>
+
+## Updating with Docker Compose
+
+If you are using Docker Compose, updating is a two-command operation:
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+`docker compose pull` fetches the latest image for every service defined in your `docker-compose.yml`. `docker compose up -d` recreates any containers whose image has changed, leaving containers with unchanged images untouched.
+
+To persist the database when using Compose, add a volume to your `docker-compose.yml`:
+
+```yaml
+services:
+  pivpn-web:
+    image: andrew771/pivpn-web
+    container_name: pivpn-web
+    ports:
+      - "51821:51821"
+    restart: unless-stopped
+    volumes:
+      - ./data:/app/data
+    environment:
+      - SSH_HOST=192.168.1.2
+      - SSH_USER=pi
+      - SSH_PASSWORD=raspberry
+      - ADMIN_USER=admin
+      - ADMIN_PASSWORD=yourpassword
+```
+
+## Image tags and version pinning
+
+Docker Hub images for PiVPN Web are published with **semver tags** (e.g. `andrew771/pivpn-web:1.1.2`) automatically by the GitHub Actions workflow whenever a new version tag is pushed. The `latest` tag always points to the most recent release.
+
+| Tag | Behaviour |
+|---|---|
+| `andrew771/pivpn-web` / `andrew771/pivpn-web:latest` | Always pulls the most recent release. Easiest to keep up to date. |
+| `andrew771/pivpn-web:1.1.2` | Pinned to a specific release. Update by changing the tag explicitly. |
+
+Pinning to a specific version tag is recommended in production environments where unplanned changes to behaviour could cause issues.
+
+## Checking the currently running version
+
+To see the image metadata for the running container, including the version label applied by the build pipeline:
+
+```bash
+docker inspect pivpn-web --format '{{json .Config.Labels}}'
+```
+
+This prints the OCI image labels in JSON format, which include the version and Git revision stamped into the image at build time by the `docker/metadata-action` step in the CI workflow.

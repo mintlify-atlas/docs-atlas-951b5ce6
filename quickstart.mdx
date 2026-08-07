@@ -1,47 +1,113 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "Get started with PiVPN Web in minutes"
+sidebarTitle: "Quickstart"
+description: "Deploy PiVPN Web using Docker in under five minutes. Set SSH and admin credentials as environment variables and open the dashboard."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
-
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
-
-## Prerequisites
-
-Before you begin, you must have:
-
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
-
-## Get started
+PiVPN Web ships as a single Docker image, so getting from zero to a running dashboard takes only a handful of commands. Follow the steps below to install Docker, set up PiVPN with WireGuard, and launch the container.
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
+
+  <Step title="Install Docker">
+    If Docker is not already installed on the machine that will run PiVPN Web, use the official convenience script to install it, then add your user to the `docker` group so you can run container commands without `sudo`.
 
     ```bash
-    npm install your-package
+    # Install Docker
+    curl -fsSL https://get.docker.com -o get-docker.sh
+    sudo sh get-docker.sh
+
+    # Add your user to the docker group
+    sudo usermod -aG docker <user>
     ```
+
+    Log out and back in (or run `newgrp docker`) for the group change to take effect. Verify the installation with `docker --version`.
   </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
+
+  <Step title="Install PiVPN (WireGuard)">
+    On the host machine you want PiVPN Web to manage, run the PiVPN installer and choose **WireGuard** when prompted for the VPN protocol.
 
     ```bash
-    your-cli init
+    curl -L https://install.pivpn.io | bash
     ```
+
+    The interactive installer will walk you through selecting your network interface, port, DNS provider, and VPN protocol. See [https://pivpn.io](https://pivpn.io) for full installation instructions and troubleshooting guidance.
+
+    <Note>
+      PiVPN Web does **not** support OpenVPN. When the PiVPN installer asks which
+      VPN protocol to use, select **WireGuard**.
+    </Note>
   </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
+
+  <Step title="Run PiVPN Web">
+    Start the PiVPN Web container with `docker run`, passing your SSH credentials and desired admin account details as environment variables.
 
     ```bash
-    your-cli start
+    docker run -d \
+      -p 3001:3001 \
+      --name pivpn-web \
+      --restart=unless-stopped \
+      -e SSH_HOST=<pivpn-host-ip> \
+      -e SSH_PORT=22 \
+      -e SSH_USER=<ssh-user> \
+      -e SSH_PASSWORD=<ssh-password> \
+      -e ADMIN_USER=admin \
+      -e ADMIN_PASSWORD=<secure-password> \
+      andrew771/pivpn-web
     ```
+
+    **What each variable does:**
+
+    | Variable | Description |
+    |---|---|
+    | `SSH_HOST` | IP address or hostname of the machine running PiVPN WireGuard. |
+    | `SSH_PORT` | SSH port on the target host. Defaults to `22` if omitted. |
+    | `SSH_USER` | Linux username the container will use to authenticate over SSH. |
+    | `SSH_PASSWORD` | Password for the SSH user above. |
+    | `ADMIN_USER` | Username you will log into the PiVPN Web dashboard with. |
+    | `ADMIN_PASSWORD` | Password for the dashboard admin account. |
+
+    <Tip>
+      If PiVPN is running on the **same machine** as the Docker container, use
+      `SSH_HOST=host.docker.internal` (Docker Desktop on macOS/Windows) or the
+      host's LAN IP address (e.g. `192.168.1.x`) on Linux. Using `localhost` or
+      `127.0.0.1` will resolve to the container itself, not the host.
+    </Tip>
+
+    The `--restart=unless-stopped` flag ensures the container starts automatically after a reboot. Remove it if you prefer to start PiVPN Web manually.
   </Step>
+
+  <Step title="Open the dashboard">
+    Navigate to `http://<host>:3001` in your browser, where `<host>` is the IP or hostname of the machine running the Docker container.
+
+    Log in using the `ADMIN_USER` and `ADMIN_PASSWORD` values you set in the previous step. You will land on the client list, where you can immediately start creating and managing WireGuard peers.
+
+    <Info>
+      The admin account is created by a TypeORM migration that runs once on first
+      startup. If the container starts successfully but you cannot log in, check
+      the container logs with `docker logs pivpn-web` for any migration or SSH
+      connection errors.
+    </Info>
+  </Step>
+
 </Steps>
 
-<Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
+## Next steps
 
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
-</Tip>
+<CardGroup cols={2}>
+  <Card title="Configuration" icon="sliders" href="/configuration">
+    Explore all supported environment variables, user roles, TLS setup, and
+    session secret behaviour.
+  </Card>
+  <Card title="Docker Compose" icon="docker" href="/guides/docker-compose">
+    Use a `docker-compose.yml` file to manage PiVPN Web alongside other
+    services with a single command.
+  </Card>
+  <Card title="Remote SSH" icon="terminal" href="/guides/remote-ssh">
+    Connect PiVPN Web to a PiVPN host on a different machine or network over
+    SSH.
+  </Card>
+  <Card title="User management" icon="users" href="/guides/user-management">
+    Add viewer and tech accounts, understand role permissions, and manage
+    dashboard access.
+  </Card>
+</CardGroup>

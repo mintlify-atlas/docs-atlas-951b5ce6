@@ -1,0 +1,81 @@
+{
+  "projectType": "saas",
+  "projectName": "PiVPN Web",
+  "projectDescription": "A web UI for managing PiVPN WireGuard clients, providing a clean dashboard to list, create, delete, enable, and disable VPN users with support for local and remote SSH connections.",
+  "theme": "aspen",
+  "primaryColor": "#10B981",
+  "lightColor": "#D1FAE5",
+  "darkColor": "#064E3B",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "configuration"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/docker-compose",
+              "guides/remote-ssh",
+              "guides/user-management",
+              "guides/traffic-limits",
+              "guides/updating"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api/overview",
+              "api/authentication"
+            ]
+          },
+          {
+            "group": "Endpoints",
+            "pages": [
+              "api/session",
+              "api/clients"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Web UI dashboard for PiVPN WireGuard management",
+    "List, create, delete, enable, and disable VPN clients",
+    "QR code generation for mobile client configuration",
+    "Configuration file download for each client",
+    "Real-time connection status and traffic monitoring",
+    "Session-based authentication with admin and viewer roles",
+    "Automatic traffic-limit enforcement with daily ban/unban scheduler",
+    "Local or remote PiVPN management via SSH",
+    "Single Docker container deployment",
+    "SQLite-backed session and user storage via TypeORM"
+  ],
+  "publicApiSurface": [
+    "GET /api/session",
+    "POST /api/session",
+    "DELETE /api/session",
+    "GET /api/wireguard/client",
+    "GET /api/wireguard/client-status",
+    "GET /api/wireguard/client/:name",
+    "POST /api/wireguard/client/:name",
+    "DELETE /api/wireguard/client/:name",
+    "POST /api/wireguard/client/:name/enable",
+    "POST /api/wireguard/client/:name/disable",
+    "GET /api/wireguard/client/:name/qrcode.svg",
+    "GET /api/wireguard/client/:name/configuration"
+  ]
+}

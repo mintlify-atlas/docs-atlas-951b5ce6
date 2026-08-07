@@ -1,0 +1,143 @@
+---
+title: "Deploy PiVPN Web with Docker Compose"
+sidebarTitle: "Docker Compose"
+description: "Use Docker Compose to run PiVPN Web with persistent configuration, automatic restarts, and easy environment variable management."
+---
+
+Docker Compose is the recommended way to run PiVPN Web in production. It keeps your configuration in a single versioned file, handles container lifecycle management, and makes it easy to update or reconfigure the service without having to remember long `docker run` flags.
+
+## The docker-compose.yml file
+
+The following is the `docker-compose.yml` shipped with PiVPN Web. It defines a single service that exposes the web UI on port `51821` and restarts automatically unless you explicitly stop it.
+
+```yaml
+version: "3.3"
+services:
+  pivpn-web:
+    image: andrew771/pivpn-web
+    container_name: pivpn-web
+    ports:
+      - "51821:51821"
+    restart: unless-stopped
+    environment:
+      # Uncomment this to connect to a remote PiVPN host
+      - SSH_HOST=192.168.1.2
+      # - SSH_PORT=22
+```
+
+### Field reference
+
+| Field | Description |
+|---|---|
+| `image` | The published Docker Hub image (`andrew771/pivpn-web`). Pin to a semver tag (e.g. `andrew771/pivpn-web:1.1.2`) for stability. |
+| `container_name` | Names the running container `pivpn-web` so you can reference it in `docker` commands without looking up the container ID. |
+| `ports` | Maps host port `51821` to container port `51821`. Change the left-hand value to use a different host port. The default application port is `3001`; the compose file remaps it to `51821`. |
+| `restart: unless-stopped` | Docker automatically restarts the container on daemon restarts and after crashes. It will **not** start the container if you stopped it manually with `docker compose stop`. |
+| `environment` | Passes environment variables into the container at runtime. All PiVPN Web configuration is done through environment variables. |
+
+## Adding required environment variables
+
+Expand the `environment` block to include all credentials needed for SSH access and dashboard authentication:
+
+```yaml
+version: "3.3"
+services:
+  pivpn-web:
+    image: andrew771/pivpn-web
+    container_name: pivpn-web
+    ports:
+      - "51821:51821"
+    restart: unless-stopped
+    environment:
+      - SSH_HOST=192.168.1.2
+      - SSH_PORT=22
+      - SSH_USER=pi
+      - SSH_PASSWORD=raspberry
+      - ADMIN_USER=admin
+      - ADMIN_PASSWORD=yourpassword
+```
+
+| Variable | Required | Description |
+|---|---|---|
+| `SSH_HOST` | Yes | IP address or hostname of the machine running PiVPN. |
+| `SSH_PORT` | No (default `22`) | SSH port on the PiVPN host. |
+| `SSH_USER` | Yes | SSH username used to connect to the PiVPN host. |
+| `SSH_PASSWORD` | Yes | SSH password for the above user. |
+| `ADMIN_USER` | Yes | Username for the PiVPN Web admin account. |
+| `ADMIN_PASSWORD` | Yes | Password for the PiVPN Web admin account. |
+
+## Starting the service
+
+<Steps>
+  <Step title="Create the compose file">
+    Save the `docker-compose.yml` content above to a directory on your Docker host, for example `~/pivpn-web/docker-compose.yml`.
+  </Step>
+  <Step title="Start the service">
+    From the directory containing your `docker-compose.yml`, run:
+
+    ```bash
+    docker compose up -d
+    ```
+
+    Docker will pull the image if it is not already present and start the container in the background. The dashboard will be available at `http://<your-host>:51821`.
+  </Step>
+  <Step title="View logs">
+    Stream live logs from the running container:
+
+    ```bash
+    docker compose logs -f pivpn-web
+    ```
+
+    Press `Ctrl+C` to stop following. Omit `-f` to print existing logs and exit.
+  </Step>
+  <Step title="Stop the service">
+    To stop the container without removing it:
+
+    ```bash
+    docker compose stop
+    ```
+
+    To stop **and remove** the container (the image is kept):
+
+    ```bash
+    docker compose down
+    ```
+  </Step>
+</Steps>
+
+## Using a .env file for secrets management
+
+Instead of embedding credentials directly in `docker-compose.yml`, you can store them in a `.env` file in the same directory. Docker Compose automatically loads this file and substitutes the values.
+
+**`.env`**
+```bash
+SSH_HOST=192.168.1.2
+SSH_PORT=22
+SSH_USER=pi
+SSH_PASSWORD=raspberry
+ADMIN_USER=admin
+ADMIN_PASSWORD=yourpassword
+```
+
+**`docker-compose.yml`** (referencing the variables)
+```yaml
+version: "3.3"
+services:
+  pivpn-web:
+    image: andrew771/pivpn-web
+    container_name: pivpn-web
+    ports:
+      - "51821:51821"
+    restart: unless-stopped
+    environment:
+      - SSH_HOST=${SSH_HOST}
+      - SSH_PORT=${SSH_PORT}
+      - SSH_USER=${SSH_USER}
+      - SSH_PASSWORD=${SSH_PASSWORD}
+      - ADMIN_USER=${ADMIN_USER}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
+```
+
+<Tip>
+  Add `.env` to your `.gitignore` file so that credentials are never committed to version control. You can safely commit `docker-compose.yml` and share it with your team — the secrets stay local.
+</Tip>
